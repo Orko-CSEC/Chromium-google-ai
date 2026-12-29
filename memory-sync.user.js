@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Persistent MEMORY.md Bridge (GitHub Sync)
 // @namespace    https://local.orko
-// @version      2.0
+// @version      2.1
 // @description  Read and update Orko-CSEC/Chromium-google-ai/MEMORY.md across platforms via GitHub API
 // @match        https://google.com*
 // @match        https://google.com*
@@ -18,12 +18,12 @@
   const OWNER = 'Orko-CSEC';
   const REPO = 'Chromium-google-ai';
   const FILE_PATH = 'MEMORY.md';
-  const API_URL = `https://github.com{OWNER}/${REPO}/contents/${FILE_PATH}`;
+  const API_URL = 'https://api.github.com/repos/' + OWNER + '/' + REPO + '/contents/' + FILE_PATH;
 
   function getToken() {
     let token = GM_getValue('gh_pat', '');
     if (token === '') {
-      token = prompt('Enter GitHub Fine-Grained PAT (Contents: Read & Write) for Orko-CSEC/Chromium-google-ai:') || '';
+      token = prompt('Enter GitHub Fine-Grained PAT (Contents: Read & Write) for ' + OWNER + '/' + REPO + ':') || '';
       token = token.trim();
       if (token !== '') GM_setValue('gh_pat', token);
     }
@@ -38,7 +38,7 @@
         method,
         url: API_URL,
         headers: {
-          'Authorization': `Bearer ${token}`,
+          'Authorization': 'Bearer ' + token,
           'Accept': 'application/vnd.github+json',
           'X-GitHub-Api-Version': '2022-11-28',
           'Content-Type': 'application/json'
@@ -49,7 +49,7 @@
             resolve(JSON.parse(res.responseText));
           } else {
             if (res.status === 401 || res.status === 403) GM_setValue('gh_pat', '');
-            reject(new Error(`GitHub API ${res.status}: ${res.responseText}`));
+            reject(new Error('GitHub API ' + res.status + ': ' + res.responseText));
           }
         },
         onerror: (err) => reject(err)

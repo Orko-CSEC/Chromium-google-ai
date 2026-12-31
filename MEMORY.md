@@ -24,3 +24,15 @@
 - **10-Day Bootstrap Schedule (`~/.dev/bootstrap.json`, started `2026-12-28`):**
   - **Days 1–10:** Cloud supervises and evolves all models (priority `qwen3.5:4b` & `gemma4:latest`).
   - **Day 11+:** Cloud restricted to Top Teacher (`qwen3.5:35b-a3b`) + failsafes.
+
+## Hermes Agent & Claude Desktop Fixes (2026-12-30)
+- **Workspace & Session CWD:** Created `/mnt/work/ai-workspace` (`Orko:Orko`) to match `terminal.cwd` in `/home/Orko/.hermes/config.yaml`, resolving `TERMINAL_CWD does not exist` and `session.create` failures.
+- **Gateway & Relay:** Removed stale update lock, patched `/home/Orko/.hermes/hermes-agent/agent/relay_runtime.py` (backed up to `/home/Orko/.hermes/backups/local-patches-20261230.patch`), raised per-task step limit to `200`, and enabled context compaction progress notices.
+- **Model & Reasoning Config:** Set `model.default: qwen2.5:14b` (`65536` context) and `reasoning_effort: none` in `/home/Orko/.hermes/config.yaml` (preserving `qwen2.5-coder-7b-orko-tuned:latest`'s raw `TEMPLATE {{ .Prompt }}` for `~/.dev` error-repair distillation).
+- **Claude Desktop MCP:** Installed `@anthropic-ai/claude-code` and `@modelcontextprotocol/server-filesystem` via `pnpm`, and wired `filesystem` MCP in `/home/Orko/.config/Claude/claude_desktop_config.json` for `/home/Orko/.hermes`, `/opt/hermes-desktop`, `/home/Orko/.config/Hermes`, and `/mnt/work/ai-workspace`.
+- **Tools:** Installed `ripgrep` (`rg`) via `pacman`.
+
+## 2026-12-31 Crash Post-Mortem, Dual-GPU 64K YaRN & /mnt/work Repair
+- **12:31 Crash Fix:** Aligned `OPENAI_BASE_URL=http://127.0.0.1:8080/v1` in `~/.hermes/.env`, set `destructive_slash_confirm: true` and `threshold: 0.65` in `~/.hermes/config.yaml`, and added the **Strict Process & Port Safety Mandate** to `~/.hermes/SOUL.md` and `~/.hermes/memories/MEMORY.md`.
+- **Dual-GPU 64K YaRN (`llama-server.service`):** Pooled Tesla P4 (`0000:04:00.0`, `3327 MiB`) + RTX 2060 SUPER (`0000:07:00.0`, `4098 MiB`) via `--main-gpu 1 --tensor-split 0.48,0.52 --ctx-size 65536 --rope-scaling yarn --rope-scale 2.0 --yarn-orig-ctx 32768` (`n_ctx_slot = 65536`).
+- **`/mnt/work` Repair:** Cleared NTFS dirty bit + repaired `$MFTMirr` record 3 via `ntfsfix -d /dev/nvme1n1p1`, pinned `UUID=01DD90D776558F30` in `/etc/fstab`, merged stranded files, and verified `hermes-joint-sync.service`.

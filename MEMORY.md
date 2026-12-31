@@ -36,3 +36,12 @@
 - **12:31 Crash Fix:** Aligned `OPENAI_BASE_URL=http://127.0.0.1:8080/v1` in `~/.hermes/.env`, set `destructive_slash_confirm: true` and `threshold: 0.65` in `~/.hermes/config.yaml`, and added the **Strict Process & Port Safety Mandate** to `~/.hermes/SOUL.md` and `~/.hermes/memories/MEMORY.md`.
 - **Dual-GPU 64K YaRN (`llama-server.service`):** Pooled Tesla P4 (`0000:04:00.0`, `3327 MiB`) + RTX 2060 SUPER (`0000:07:00.0`, `4098 MiB`) via `--main-gpu 1 --tensor-split 0.48,0.52 --ctx-size 65536 --rope-scaling yarn --rope-scale 2.0 --yarn-orig-ctx 32768` (`n_ctx_slot = 65536`).
 - **`/mnt/work` Repair:** Cleared NTFS dirty bit + repaired `$MFTMirr` record 3 via `ntfsfix -d /dev/nvme1n1p1`, pinned `UUID=01DD90D776558F30` in `/etc/fstab`, merged stranded files, and verified `hermes-joint-sync.service`.
+
+## 2026-12-31 PSU Transient Immunity, CUDA 12.6 QLoRA & Pacman/Yay Lock
+- **PSU 12V Transient Immunity (`gpu-power-cap.service` + `llama-server.service`):**
+  - Locked GPU VRM graphics clocks (`nvidia-smi -i 0000:07:00.0 -lgc 300,1470` on RTX 2060 SUPER @ `125W`, `nvidia-smi -i 0000:04:00.0 -lgc 300,1114` on Tesla P4 @ `60W`) and disabled Ryzen 5 3600X boost (`echo 0 > /sys/devices/system/cpu/cpufreq/boost`).
+  - Tuned `llama-server.service` prefill micro-batching to `--batch-size 512 --ubatch-size 128` alongside `--tensor-split 0.48,0.52` and `65536` YaRN context, eliminating 12V rail OCP trips during heavy prompt prefills.
+- **CUDA 12.6 QLoRA & Storage:**
+  - Relocated `torch-cu12` (`2.14.1+cu126`, `sm_61`+`sm_75` safe) to `/mnt/nvme1/venvs/torch-cu12`, removed CUDA 13.2 `.venv`, and patched `/mnt/work/ai-workspace/train.py` with `use_kernels=False`, `dtype=torch.float16`, `fp16=True`, `bf16=False`, `os.nice(10)`, and `OMP_NUM_THREADS=6`.
+- **Pacman & Yay Freeze (`/etc/pacman.conf`, `chattr +i`):**
+  - Pinned `cuda`, `cuda-12.9`, `cuda-tools`, `cudnn`, `nccl`, `gcc14`, `gcc14-libs`, and all `nvidia-580xx*` / `nvidia*` / `opencl-nvidia*` packages in `IgnorePkg` and `HoldPkg` to prevent any CUDA 13+ or unverified driver upgrades.
